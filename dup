@@ -1,0 +1,127 @@
+--==================================================
+-- PRIME VIP - TOOL CLONER (REMIX UI)
+-- Nhân bản đồ vật | Menu đẹp hơn
+--==================================================
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- Load Rayfield UI
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "PRIME VIP HUB",
+    LoadingTitle = "Prime Vip",
+    LoadingSubtitle = "Prime Vip - Nhân bản đồ vật",
+    ConfigurationSaving = {
+        Enabled = false
+    }
+})
+
+-- TAB CHÍNH
+local MainTab = Window:CreateTab("🧩 Nhân bản", 4483362458)
+local MainSection = MainTab:CreateSection("⚙️ Chức năng")
+
+-- TAB CÀI ĐẶT
+local SettingTab = Window:CreateTab("⚡ Cài đặt", 4483362458)
+local SettingSection = SettingTab:CreateSection("⏱️ Tùy chỉnh")
+
+-- ===== BIẾN =====
+local AutoClone = false
+local CloneDelay = 0.7
+
+-- ===== THÔNG BÁO =====
+local function Notify(msg)
+    Rayfield:Notify({
+        Title = " Prime Vip",
+        Content = msg,
+        Duration = 3,
+        Image = 4483362458
+    })
+end
+
+-- ===== LẤY TOOL ĐANG CẦM =====
+local function GetEquippedTool()
+    local char = player.Character
+    if not char then return nil end
+    for _, v in pairs(char:GetChildren()) do
+        if v:IsA("Tool") then
+            return v
+        end
+    end
+end
+
+-- ===== XÓA SCRIPT TRONG TOOL =====
+local function CleanScripts(tool)
+    for _, v in pairs(tool:GetDescendants()) do
+        if v:IsA("Script") or v:IsA("LocalScript") then
+            v:Destroy()
+        end
+    end
+end
+
+-- ===== NHÂN BẢN TOOL =====
+local function CloneTool(tool)
+    if not tool then return end
+    local clone = tool:Clone()
+    CleanScripts(clone)
+    clone.Parent = player.Backpack
+    task.wait()
+
+    local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+    if hum then
+        hum:EquipTool(clone)
+    end
+end
+
+-- ===== BUTTON NHÂN BẢN =====
+MainTab:CreateButton({
+    Name = "📦 Nhân bản đồ vật đang cầm",
+    Callback = function()
+        local tool = GetEquippedTool()
+        if tool then
+            CloneTool(tool)
+            Notify("Đã nhân bản thành công ✅")
+        else
+            Notify("Vui lòng cầm đồ vật trước ⚠️")
+        end
+    end
+})
+
+-- ===== TOGGLE AUTO =====
+MainTab:CreateToggle({
+    Name = "♻️ Nhân bản liên tục",
+    CurrentValue = false,
+    Callback = function(v)
+        AutoClone = v
+        Notify(v and "Đã bật nhân bản✅" or "Đã tắt nhân bản ❌")
+    end
+})
+
+-- ===== LOOP AUTO =====
+task.spawn(function()
+    while true do
+        if AutoClone then
+            local tool = GetEquippedTool()
+            if tool then
+                CloneTool(tool)
+            end
+        end
+        task.wait(CloneDelay)
+    end
+end)
+
+-- ===== SLIDER TỐC ĐỘ =====
+SettingTab:CreateSlider({
+    Name = "⏱️ Tốc độ nhân bản",
+    Range = {0.3, 2},
+    Increment = 0.1,
+    Suffix = " giây",
+    CurrentValue = CloneDelay,
+    Callback = function(v)
+        CloneDelay = v
+    end
+})
+
+
+Notify("Đã load Prime Vip Hub")
